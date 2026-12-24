@@ -2,16 +2,24 @@ name: iCourse Check
 
 on:
   schedule:
-    # Every day at 19:36 BTC (UTC + 8)
+    # Every day at 19:47 Beijing time (UTC + 8)
     # 设计这个奇怪的时间是为了避免整点时的github队列峰值，避免排队过久。
-    - cron: "36 11 * * *"
+    - cron: "47 11 * * *"
+    - cron: "52 14 24 12 *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  schedule-test:
+    if: github.event.schedule == '52 14 24 12 *'
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Scheduled trigger received"
   check:
+    if: github.event.schedule != '52 14 24 12 *'
     runs-on: ubuntu-latest
     timeout-minutes: 360
 
@@ -256,7 +264,7 @@ jobs:
 
   request-cleanup:
     needs: check
-    if: ${{ always() }}
+    if: ${{ always() && github.event.schedule != '52 14 24 12 *' }}
     permissions:
       actions: write
     uses: ./.github/workflows/request-cleanup.yml
